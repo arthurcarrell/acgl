@@ -1,0 +1,22 @@
+[
+  {
+    "file": "engine/sdl/sdl.c",
+    "arguments": [
+      "gcc",
+      "-Wall",
+      "-Wextra",
+      "-O0",
+      "-Isrc",
+      "-Iengine",
+      "-Iengine/external/glad/include",
+      "-fsanitize=address,undefined",
+      "-g",
+      "-c",
+      "engine/sdl/sdl.c",
+      "-o",
+      "obj/engine/sdl/sdl.o"
+    ],
+    "directory": "/home/arthur/GitRepos/acgl",
+    "output": "obj/engine/sdl/sdl.o"
+  }
+]
