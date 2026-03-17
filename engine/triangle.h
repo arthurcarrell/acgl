@@ -1,13 +1,14 @@
 #ifndef TRIANGLE_H
 #define TRIANGLE_H
-
+#include "renderer.h"
 #include "types.h"
+#include "vertex.h"
 typedef struct {
-  Vec3 points[3];
+  Vertex vertices[3];
 } Triangle;
 
-typedef struct {
-  Vec2 points[3];
-} Triangle2D;
-
-#endif // !TRIANGLE_H
+Triangle triangle_create_v(Vertex verticies[3]);
+Triangle triangle_create_pc(Vec3 points[3], FColor colors[3]);
+void triangle_update_verticies(Triangle *triangle, Vertex verticies[3]);
+void triangle_upload(Triangle *triangle, Renderer *renderer);
+#endif

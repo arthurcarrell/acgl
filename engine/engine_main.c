@@ -1,5 +1,6 @@
 #include "engine_main.h"
 #include "glinit.h"
+#include "renderer.h"
 #include "sdl.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
@@ -8,9 +9,10 @@ int engine_main(EngineSettings *settings) {
   windowState.width = settings->window_width;
   SDL_init();
   opengl_init(windowState);
+  Renderer renderer = renderer_create();
 
   // program init
-  settings->init();
+  settings->init(&renderer);
 
   while (!windowState.quit) {
     // handle events
@@ -31,7 +33,7 @@ int engine_main(EngineSettings *settings) {
     // update
     settings->update();
     // render
-    settings->render();
+    settings->render(&renderer);
 
     // actually display the window
     SDL_GL_SwapWindow(windowState.window);

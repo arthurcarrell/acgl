@@ -1,0 +1,7 @@
+*.o
+program
+makefile
+makefile_old
+compile_commands.json
+obj
+obj/*

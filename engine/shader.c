@@ -12,6 +12,15 @@ bool shader_load(Shader *shader, GLenum type) {
   shader->id = glCreateShader(type);
   glShaderSource(shader->id, 1, (char const *const *)&shader->src, NULL);
   glCompileShader(shader->id);
+
+  // check for errors
+  int success;
+  glGetShaderiv(shader->id, GL_COMPILE_STATUS, &success);
+  if (!success) {
+    char info[200];
+    glGetShaderInfoLog(shader->id, 200, NULL, info);
+    printf("Failed to compile shader:\n%s\n", info);
+  }
   return true;
 }
 
