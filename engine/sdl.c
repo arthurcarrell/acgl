@@ -1,8 +1,5 @@
 #include "sdl.h"
 
-// must be before
-#include <glad/glad.h>
-//
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_init.h>
@@ -38,13 +35,13 @@ void SDL_init() {
   SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
   SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
-  windowState.window = SDL_CreateWindow("test", 512, 512, SDL_WINDOW_OPENGL);
+  windowState.window = SDL_CreateWindow("test", windowState.width,
+                                        windowState.height, SDL_WINDOW_OPENGL);
   if (!windowState.window) {
     SDL_destroy_err("Failed to create window");
   }
 
   windowState.context = SDL_GL_CreateContext(windowState.window);
   SDL_GL_SetSwapInterval(1);
-
   // OpenGL commands required, prob put in "opengl.c" function
 }

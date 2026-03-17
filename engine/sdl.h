@@ -8,6 +8,8 @@ typedef struct {
   SDL_Window *window;
   SDL_GLContext context;
 
+  int width;
+  int height;
   // control flow
   bool quit;
 } WindowState;
@@ -15,4 +17,5 @@ typedef struct {
 extern WindowState windowState;
 
 void SDL_init();
+void SDL_destroy_err(char *err);
 #endif // !SDL_H
