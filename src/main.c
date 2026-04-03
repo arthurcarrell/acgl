@@ -1,8 +1,10 @@
 // glad
+#include <SDL3/SDL_keycode.h>
 #include <glad/glad.h>
 
 #include "engine_main.h"
 #include "matrix.h"
+#include "quad.h"
 #include "renderer.h"
 #include "settings.h"
 #include "shader_program.h"
@@ -11,43 +13,46 @@
 #include "vertex.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_timer.h>
+#include <stdbool.h>
 #include <stdio.h>
 
+#define PI 3.1415926
+
+struct state {
+  bool is_wireframe;
+} state;
+
 void init(Renderer *renderer) {
-  Vec3 points[] = {vec3(-1.0, -1.0, 1.0), vec3(1.0, -1.0, 1.0),
-                   vec3(0.0, 1.0, 1.0)};
-  FColor colors[] = {fcolor(1.0, 0.0, 0.0, 1.0), fcolor(0.0, 1.0, 0.0, 1.0),
-                     fcolor(0.0, 0.0, 1.0, 1.0)};
+  state.is_wireframe = false;
 
-  Vertex trianglevert[] = {
-      vertex(vec3(-0.5, -0.5, 1.0), color_to_fcolor(COLOR_BLUE)),
-      vertex(vec3(0.5, -0.5, 1.0), color_to_fcolor(COLOR_GREEN)),
-      vertex(vec3(0, 0.5, 1.0), color_to_fcolor(COLOR_RED))};
+  Quad quad = quad_create_v(
+      (Vertex[]){vertex(vec3(1, 1, 0), color_to_fcolor(COLOR_RED)),
+                 vertex(vec3(1, -1, 0), color_to_fcolor(COLOR_BLUE)),
+                 vertex(vec3(-1, -1, 0), color_to_fcolor(COLOR_GREEN)),
+                 vertex(vec3(-1, 1, 0), fcolor(1, 1, 0, 1))});
 
-  // vertex
-
-  Triangle tri = triangle_create_pc(points, colors);
-  triangle_upload(&tri, renderer);
-
-  Triangle tri2 = triangle_create_v(trianglevert);
-  triangle_upload(&tri2, renderer);
-
-  // MATRIX TEST
-  Vec4 testvec = vec4(1, 2, 3, 4);
-  printf("vec4 with indentity matrix:\n");
-  Vec4 res = vec4_mulmat4(testvec, mat4_identity(2));
-  printf("x:%f y:%f z:%f w:%f\n", res.x, res.y, res.z, res.w);
+  quad_upload(renderer, &quad);
 }
 
 void render(Renderer *renderer) {
   // Clear the screen
-  glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-  glClear(GL_COLOR_BUFFER_BIT);
-  glUseProgram(renderer->shader_program.id);
+  renderer_prep(renderer, fcolor(0.2f, 0.3f, 0.3f, 1.0f));
+  // Rendering code
 
-  // Rendering code here
-  Mat4 model = mat4_mul(mat4_translate(vec3(-0.5f, 0.0f, 0.0f)),
-                        mat4_scale(vec3(1.0f, 1.0f, 1.0f)));
+  // Orthographic matrix
+  float aspect = (float)renderer->width / (float)renderer->height;
+  Mat4 proj = mat4_ortho(-aspect, aspect, -1.0, 1.0, -1.0, 1.0);
+
+  // create the matrix to apply to the shader
+  float rot = SDL_GetTicks() / 1000.0;
+  Mat4 rotate = mat4_rotate(vec3(1, 1, 0), rot);
+  Mat4 scale = mat4_scale(vec3(0.5f, 0.5f, 1));
+
+  Mat4 model = mat4_mul(proj, mat4_mul(mat4_translate(vec3(-0.5, 0, 0)),
+                                       mat4_mul(rotate, scale)));
+  Mat4 base = mat4_mul(proj, scale);
+
+  // apply it
   shaderprogram_set_mat4(&renderer->shader_program, "u_mat", &model);
 
   // Tell the renderer to present
@@ -55,13 +60,24 @@ void render(Renderer *renderer) {
 }
 
 void update() {}
-void event(SDL_Event event) {}
+void event(SDL_Event *event) {
+  if (event->type == SDL_EVENT_KEY_DOWN && event->key.key == SDLK_W) {
+    if (state.is_wireframe) {
+      glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+      state.is_wireframe = false;
+    } else {
+      glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+      state.is_wireframe = true;
+    }
+  }
+}
 void destroy() {}
 
 int main(int argc, char *argv[]) {
-  EngineSettings settings = (EngineSettings){.window_width = 800,
+  EngineSettings settings = (EngineSettings){.window_width = 1000,
                                              .window_height = 600,
                                              .program_name = "my program",
+                                             .is3d = true,
                                              .init = init,
                                              .render = render,
                                              .update = update,

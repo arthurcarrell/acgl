@@ -39,6 +39,6 @@ void shaderprogram_set_int(ShaderProgram *shaderprogram, char *name, int a) {
 }
 
 void shaderprogram_set_mat4(ShaderProgram *shaderprogram, char *name, Mat4 *a) {
-  glad_glUniformMatrix4fv(glGetUniformLocation(shaderprogram->id, name), 1,
-                          GL_TRUE, a->values);
+  glUniformMatrix4fv(glGetUniformLocation(shaderprogram->id, name), 1, GL_TRUE,
+                     a->values);
 }

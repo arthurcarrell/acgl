@@ -27,5 +27,5 @@ Triangle triangle_create_pc(Vec3 points[3], FColor colors[3]) {
 }
 
 void triangle_upload(Triangle *triangle, Renderer *renderer) {
-  renderer_push_vert(renderer, triangle->vertices, 3);
+  renderer_push_vert(renderer, triangle->vertices, 3, (int[]){0, 1, 2}, 3);
 }

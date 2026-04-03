@@ -4,12 +4,13 @@
 #include "sdl.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
+#include <stdbool.h>
 int engine_main(EngineSettings *settings) {
   windowState.height = settings->window_height;
   windowState.width = settings->window_width;
   SDL_init();
   opengl_init(windowState);
-  Renderer renderer = renderer_create();
+  Renderer renderer = renderer_create(&windowState, true);
 
   // program init
   settings->init(&renderer);
@@ -25,7 +26,7 @@ int engine_main(EngineSettings *settings) {
         break;
       default:
         // its another event, send it to the user
-        settings->event(event);
+        settings->event(&event);
         break;
       }
     }

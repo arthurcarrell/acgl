@@ -1,5 +1,6 @@
 #ifndef TYPES_H
 #define TYPES_H
+#include <endian.h>
 #include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -91,7 +92,15 @@ static inline bool vec3_cmp(Vec3 a, Vec3 b) {
 static inline Vec3 vec3_sca(Vec3 a, float b) {
   return (Vec3){a.x * b, a.y * b, a.z * b};
 }
-
+static inline Vec3 vec3_nor(Vec3 a) {
+  float len_sq = a.x * a.x + a.y * a.y + a.z * a.z;
+  if (len_sq < 1e-6f) {
+    return (Vec3){0, 0, 0};
+  }
+  float len = sqrtf(len_sq);
+  float inv = 1.0 / len;
+  return (Vec3){a.x * inv, a.y * inv, a.z * inv};
+}
 // Converting Colors
 static inline FColor color_to_fcolor(Color color) {
   return (FColor){color.r / 255.0, color.g / 255.0, color.b / 255.0,

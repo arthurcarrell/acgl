@@ -1,6 +1,7 @@
 #ifndef MATRIX_H
 #define MATRIX_H
 #include "types.h"
+#include <math.h>
 #include <string.h>
 
 /*
@@ -12,9 +13,6 @@
  * This system is designed to replace OpenGL matrices, but because its
  * row-major, when uploading them to the GPU, make sure to tell OpenGL to
  * transpose!
- *
- * Basically:
- * INFO: Order of Operations: Scale -> Rotation -> Translation
  * INFO: Tell OpenGL to transpose when uploading matrix!
  */
 
@@ -69,7 +67,7 @@ static inline Mat4 mat4_mul(Mat4 a, Mat4 b) {
 }
 
 static inline Mat4 mat4_identity(float v) {
-  return (Mat4){v, 0, 0, 0, 0, v, 0, 0, 0, 0, v, 0, 0, 0, 0, v};
+  return (Mat4){v, 0, 0, 0, 0, v, 0, 0, 0, 0, v, 0, 0, 0, 0, 1};
 }
 
 // -- VECTORS AND MATRIXES --
@@ -109,6 +107,43 @@ static inline Mat4 mat4_translate(Vec3 transvec) {
   mat.values[11] = transvec.z;
   return mat;
 }
-void mat4_display(Mat4 matrix);
+
+static inline Mat4 mat4_rotate(Vec3 rotvec, float theta) {
+  Mat4 mat = mat4_identity(1);
+  float c = cosf(theta);
+  float s = sinf(theta);
+  float t = 1.0 - c;
+
+  Vec3 vecnor = vec3_nor(rotvec);
+  float x = vecnor.x;
+  float y = vecnor.y;
+  float z = vecnor.z;
+
+  mat.values[0] = c + x * x * t;
+  mat.values[1] = x * y * t - z * s;
+  mat.values[2] = x * z * t + y * s;
+  mat.values[4] = y * x * t + z * s;
+  mat.values[5] = c + y * y * t;
+  mat.values[6] = y * z * t - x * s;
+  mat.values[8] = z * x * t - y * s;
+  mat.values[9] = z * y * t + x * s;
+  mat.values[10] = c + z * z * t;
+
+  return mat;
+}
+
+static inline Mat4 mat4_ortho(float l, float r, float b, float t, float n,
+                              float f) {
+  Mat4 mat = mat4_identity(1);
+  mat.values[0] = 2.0 / (r - l);
+  mat.values[5] = 2.0 / (t - b);
+  mat.values[10] = -2.0 / (f - n);
+
+  // translate
+  mat.values[3] = -(r + l) / (r - l);
+  mat.values[7] = -(t + b) / (t - b);
+  mat.values[11] = -(f + n) / (f - n);
+  return mat;
+}
 
 #endif // !MATRIX_H
